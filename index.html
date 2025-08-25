@@ -1,0 +1,1708 @@
+DISEÑO CLEAN PERO CHUECO
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador Gráfico SDLC y STLC - Innovativo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e);
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            cursor: grab;
+            height: 100vh;
+        }
+
+        body:active {
+            cursor: grabbing;
+        }
+
+        #container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        #three-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Tabs superiores - Estilo mejorado */
+        .tabs-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            padding: 12px 32px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .tab:hover::before,
+        .tab.active::before {
+            opacity: 1;
+        }
+
+        .tab:hover,
+        .tab.active {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Nodos pequeños de fondo */
+        .node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+            z-index: 5;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        /* Cajas de contenido principales - Estilo mejorado */
+        .content-box {
+            position: absolute;
+            width: 280px;
+            min-height: 160px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 15;
+        }
+
+        .content-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .content-box.sdlc {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .content-box.stlc {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .content-box.connection {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .content-box:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .content-box:hover::before {
+            opacity: 1;
+        }
+
+        .content-box h3 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .content-box p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .box-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.2), rgba(102, 126, 234, 1), rgba(102, 126, 234, 0.2)); /* ✅ */
+            transform-origin: left center;
+            z-index: 10;
+            opacity: 0.6;
+            filter: drop-shadow(0 0 6px rgba(102,126,234,.45));
+            animation: pulse-line 3s ease-in-out infinite;
+        }
+
+        .cross-connection {
+            position: absolute;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 1), rgba(245, 158, 11, 0.2)); /* ✅ */
+            transform-origin: left center;
+            z-index: 12;
+            opacity: .9;
+            filter: drop-shadow(0 0 5px rgba(245,158,11,.35));
+            animation: pulse-line 3s ease-in-out infinite;
+        }
+
+
+        @keyframes pulse-line {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes dash-flow {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -50; }
+        }
+
+        .connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                rgba(0, 255, 255, 0.05), 
+                rgba(0, 255, 255, 0.3), 
+                rgba(0, 255, 255, 0.05));
+            transform-origin: left center;
+            z-index: 3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Modal mejorado - Estilo del nuevo diseño */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 40, 0.95);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 25px 100px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .modal h2 {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal h3 {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 24px 0 12px 0;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .modal p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        /* Indicador de modo - Estilo del nuevo diseño */
+        .mode-indicator {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            z-index: 40;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .mode-count {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Hint de navegación - Estilo del nuevo diseño */
+        .navigation-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            z-index: 40;
+            pointer-events: none;
+            animation: fadeInUp 1s ease-out 2s both;
+        }
+
+        /* Leyenda - Estilo del nuevo diseño */
+        .legend {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            z-index: 25;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 12px;
+            margin-right: 10px;
+            border-radius: 3px;
+        }
+
+        .legend-color.sdlc { 
+            background: linear-gradient(45deg, rgba(59, 130, 246, 0.8), rgba(59, 130, 246, 0.4)); 
+        }
+        .legend-color.stlc { 
+            background: linear-gradient(45deg, rgba(16, 185, 129, 0.8), rgba(16, 185, 129, 0.4)); 
+        }
+        .legend-color.connection { 
+            background: linear-gradient(45deg, rgba(245, 158, 11, 0.8), rgba(245, 158, 11, 0.4)); 
+        }
+
+        /* SVG para conexiones - Estilo del nuevo diseño */
+        .connections-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateX(-50%) translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.9) translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .content-box {
+                width: 240px;
+                min-height: 140px;
+                padding: 20px;
+            }
+            
+            .content-box h3 {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tabs-container {
+                top: 15px;
+                gap: 6px;
+                padding: 6px;
+            }
+            
+            .tab {
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+            
+            .content-box {
+                width: 200px;
+                min-height: 120px;
+                padding: 16px;
+            }
+            
+            .content-box h3 {
+                font-size: 15px;
+            }
+            
+            .content-box p {
+                font-size: 12px;
+            }
+            
+            .modal-content {
+                padding: 30px 25px;
+                margin: 20px;
+                border-radius: 20px;
+            }
+            
+            .modal h2 {
+                font-size: 24px;
+            }
+            
+            .mode-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content-box {
+                width: 180px;
+                min-height: 100px;
+                padding: 14px;
+            }
+            
+            .content-box h3 {
+                font-size: 14px;
+            }
+            
+            .content-box p {
+                font-size: 11px;
+            }
+            
+            .navigation-hint {
+                bottom: 20px;
+                padding: 8px 16px;
+                font-size: 11px;
+            }
+        }
+
+        /* ------- Responsive Stack Mode (mobile & small screens) ------- */
+        body.stack-mode {
+        overflow: auto;
+        height: auto;
+        }
+
+        body.stack-mode #container {
+        height: auto;
+        min-height: 100vh;
+        padding-top: 80px;   /* espacio para tabs */
+        padding-bottom: 80px;/* espacio para hint */
+        }
+
+        body.stack-mode #three-container,
+        body.stack-mode .connections-svg,
+        body.stack-mode .node,
+        body.stack-mode .connection,
+        body.stack-mode .box-connection,
+        body.stack-mode .cross-connection,
+        body.stack-mode .mode-indicator {
+        display: none !important;
+        }
+
+        /* Grilla fluida para tarjetas */
+        .stack-wrapper {
+        position: relative;
+        z-index: 20;
+        width: min(100%, 980px);
+        margin: 0 auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        }
+
+        @media (min-width: 560px) and (max-width: 899px) {
+        .stack-wrapper { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (min-width: 900px) {
+        .stack-wrapper { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* Tarjetas fluidas en modo stack */
+        body.stack-mode .content-box {
+        position: static !important;
+        transform: none !important;
+        width: auto !important;
+        min-height: unset;
+        padding: clamp(14px, 2.2vw, 20px);
+        text-align: left;
+        align-items: flex-start;
+        }
+
+        body.stack-mode .content-box h3 {
+        font-size: clamp(14px, 2.2vw, 18px);
+        }
+
+        body.stack-mode .content-box p {
+        font-size: clamp(12px, 2vw, 14px);
+        opacity: 0.9;
+        }
+
+        /* Hint pegado abajo en stack */
+        body.stack-mode .navigation-hint {
+        position: sticky;
+        bottom: 0;
+        transform: none;
+        left: auto;
+        margin-top: 12px;
+        pointer-events: none;
+        }
+
+        /* Accesibilidad en touch */
+        @media (pointer: coarse) {
+        .tab { padding: 12px 24px; }
+        .modal-close { width: 44px; height: 44px; font-size: 30px; }
+        }
+
+        /* Respetar reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+        .content-box, .tab, .navigation-hint, .modal, .box-connection, .cross-connection { 
+            animation: none !important; 
+            transition: none !important; 
+        }
+        }
+
+        /* ====== BARRA DE TABS FIJA ARRIBA ====== */
+        :root{
+        --tabs-max-width: 980px;          /* ancho máximo de la barra */
+        --tabs-padding-x: 8px;
+        --tabs-gap: 10px;
+        --tabs-radius: 50px;
+        --tabs-z: 9999;                   /* por encima de todo */
+        --tabs-top: env(safe-area-inset-top, 0px);
+        --tabs-height: auto;              /* se ajustará vía JS para reservar espacio */
+        }
+
+        /* Contenedor centrado y fijo */
+        .tabs-container{
+        position: fixed !important;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;                 
+        width: fit-content;                  
+        max-width: calc(100% - 20px);        
+        gap: 10px;
+        z-index: 9999;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(20px);
+        border-radius: 50px;
+        padding: 8px;
+        border: 1px solid rgba(255,255,255,0.1);
+        pointer-events: auto;               
+        }
+
+        /* Botones con tamaños consistentes y responsive */
+        .tab{
+        padding: clamp(8px, 1.2vw, 12px) clamp(16px, 2.4vw, 32px);
+        font-size: clamp(12px, 1.1vw, 14px);
+        border-radius: 30px;
+        }
+
+
+        /* ====== RESERVA DE ESPACIO BAJO TABS PARA QUE NADA QUEDE TAPADO ====== */
+        #container{
+        padding-top: calc( var(--tabs-height) + 16px );  /* se setea el alto real por JS */
+        }
+
+        /* ====== HINT SIEMPRE POR ENCIMA ====== */
+        .navigation-hint{
+        position: fixed !important;
+        bottom: max(20px, env(safe-area-inset-bottom, 20px));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: calc(var(--tabs-z) + 1);  /* aún más alto que los tabs */
+        pointer-events: none;               /* no bloquea interacción debajo */
+        }
+
+        /* ====== LEYENDA ARRIBA A LA DERECHA Y POR ENCIMA ====== */
+        .legend{
+        position: fixed !important;
+        top: calc(80px + var(--tabs-top));
+        right: 20px;
+        z-index: calc(var(--tabs-z) - 1);
+        pointer-events: auto;
+        }
+
+        /* ====== INDICADOR DE MODO ARRIBA A LA IZQUIERDA Y POR ENCIMA ====== */
+        .mode-indicator{
+        position: fixed !important;
+        top: calc(80px + var(--tabs-top));
+        left: 20px;
+        z-index: calc(var(--tabs-z) - 1);
+        pointer-events: none; /* solo informativo */
+        }
+
+        /* En móviles, compactar un poco separaciones */
+        @media (max-width: 768px){
+        :root{ --tabs-max-width: 720px; }
+        .legend{ right: 12px; top: calc(70px + var(--tabs-top)); }
+        .mode-indicator{ left: 12px; top: calc(70px + var(--tabs-top)); }
+        }
+
+        /* --- Highlight en responsive (stack-mode) --- */
+        body.stack-mode .content-box.dimmed{
+        opacity: 0.25 !important;
+        filter: grayscale(0.4) blur(0.3px);
+        }
+
+        body.stack-mode .content-box.highlight{
+        opacity: 1 !important;
+        filter: none;
+        box-shadow: 0 10px 40px rgba(102,126,234,.35), 0 0 0 1px rgba(255,255,255,.06);
+        transform: none !important; /* evita “salto” por hover/anim */
+        }
+
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="three-container"></div>
+        <div id="stack-wrapper" class="stack-wrapper" style="display:none;"></div>
+
+        <!-- Tabs - Estilo del nuevo diseño -->
+        <div class="tabs-container">
+            <div class="tab active" data-tab="sdlc">SDLC</div>
+            <div class="tab" data-tab="stlc">STLC</div>
+            <div class="tab" data-tab="conexiones">CONEXIONES</div>
+        </div>
+
+        <!-- Indicador de modo - Estilo del nuevo diseño -->
+        <div class="mode-indicator">
+            <div class="mode-title" id="mode-title">SDLC - Ciclo de Desarrollo</div>
+            <div class="mode-count" id="mode-count">7 fases interconectadas</div>
+        </div>
+
+        <!-- Leyenda - Estilo del nuevo diseño -->
+        <div class="legend" id="legend">
+            <div class="legend-item">
+                <div class="legend-color sdlc"></div>
+                <span>SDLC - Desarrollo</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color stlc"></div>
+                <span>STLC - Pruebas</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color connection"></div>
+                <span>Conexiones</span>
+            </div>
+        </div>
+
+        <!-- SVG para conexiones - Estilo del nuevo diseño -->
+        <svg class="connections-svg" id="connections-svg">
+            <defs>
+                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:rgba(102, 126, 234, 0.2)"/>
+                    <stop offset="50%" style="stop-color:rgba(102, 126, 234, 1)"/>
+                    <stop offset="100%" style="stop-color:rgba(102, 126, 234, 0.2)"/>
+                </linearGradient>
+                <linearGradient id="gradientCross" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:rgba(245, 158, 11, 0.2)"/>
+                    <stop offset="50%" style="stop-color:rgba(245, 158, 11, 1)"/>
+                    <stop offset="100%" style="stop-color:rgba(245, 158, 11, 0.2)"/>
+                </linearGradient>
+                <filter id="glow">
+                    <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                    <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+        </svg>
+
+        <!-- Hint de navegación - Estilo del nuevo diseño -->
+        <div class="navigation-hint">
+            Arrastra para rotar la vista • Click en los nodos para más información
+        </div>
+    </div>
+
+    <!-- Modal - Estilo del nuevo diseño -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">×</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let scene, camera, renderer, globe;
+        let nodes = [];
+        let contentBoxes = [];
+        let boxConnections = [];
+        let crossConnections = [];
+        let connections = [];
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let cameraRotation = { x: 0, y: 0 };
+        let currentTab = 'sdlc';
+
+        let adjacency = new Map(); // element -> Set<element>
+
+        function resetHighlights(){
+            contentBoxes.forEach(b => b.element.classList.remove('highlight','dimmed'));
+        }
+
+        function applyHighlight(clickedEl){
+            if(!stackMode) return;
+            const set = adjacency.get(clickedEl) || new Set();
+            const toHighlight = new Set([clickedEl, ...set]);
+            contentBoxes.forEach(b=>{
+                if(toHighlight.has(b.element)){
+                b.element.classList.add('highlight'); b.element.classList.remove('dimmed');
+                } else {
+                b.element.classList.add('dimmed'); b.element.classList.remove('highlight');
+                }
+            });
+        }
+
+        // click en vacío limpia el highlight
+        document.addEventListener('click', (e)=>{
+            if(!stackMode) return;
+            if(!e.target.closest('.content-box') && !e.target.closest('.tab') && !e.target.closest('.modal')){
+                resetHighlights();
+            }
+        });
+
+        // helper para registrar conexión (no-direccional)
+        function link(aEl, bEl){
+            if(!aEl || !bEl) return;
+            if(!adjacency.has(aEl)) adjacency.set(aEl, new Set());
+            if(!adjacency.has(bEl)) adjacency.set(bEl, new Set());
+            adjacency.get(aEl).add(bEl); adjacency.get(bEl).add(aEl);
+        }
+
+        // ------- Responsive Stack Mode Helpers -------
+        let stackMode = false;
+
+        function computeStackMode() {
+        // Apilar en pantallas angostas o con poca altura
+        const shouldStack = (window.innerWidth <= 900) || (window.innerHeight < 600);
+        if (shouldStack !== stackMode) {
+            stackMode = shouldStack;
+            document.body.classList.toggle('stack-mode', stackMode);
+            // Reconstruir cajas al cambiar de modo
+            createContentBoxes();
+        }
+        }
+
+        function mountBoxElement(boxEl) {
+        if (stackMode) {
+            const stack = document.getElementById('stack-wrapper');
+            if (stack.style.display === 'none') stack.style.display = 'grid';
+            stack.appendChild(boxEl);
+        } else {
+            const stack = document.getElementById('stack-wrapper');
+            if (stack) stack.style.display = 'none';
+            document.body.appendChild(boxEl);
+        }
+        }
+
+        // Datos actualizados con contenido del sistema de reservas de hotel
+        const contentData = {
+            sdlc: [
+                {
+                    title: "Planificación",
+                    subtitle: "Planning Phase",
+                    content: {
+                        "Definición del Proyecto": "Se define el alcance del sistema de reservas, objetivos clave como permitir reservas de habitaciones, gestión de disponibilidad y procesamiento de pagos. Se identifican stakeholders: dueños del hotel, recepcionistas y clientes.",
+                        "Estimación de Recursos": "Se estiman recursos necesarios como personal de desarrollo, herramientas de programación, bases de datos y se establece cronograma general del proyecto.",
+                        "Ejemplo Aplicado": "Decidir qué tipos de habitaciones gestionar, si incluir paquetes turísticos, qué pasarelas de pago integrar y definir funcionalidades principales del sistema."
+                    }
+                },
+                {
+                    title: "Análisis de Requisitos",
+                    subtitle: "Requirements Analysis",
+                    content: {
+                        "Recopilación Detallada": "Se documentan necesidades funcionales y no funcionales mediante entrevistas con personal del hotel, creación de casos de uso y historias de usuario específicas.",
+                        "Definición de Funcionalidades": "Se especifica que el sistema debe hacer: mostrar disponibilidad en tiempo real, permitir modificaciones de reservas, enviar confirmaciones por correo.",
+                        "Ejemplo de Requisitos": "El sistema debe mostrar disponibilidad en tiempo real, el cliente debe recibir confirmación por email, el recepcionista debe poder modificar reservas existentes."
+                    }
+                },
+                {
+                    title: "Diseño del Sistema",
+                    subtitle: "System Design",
+                    content: {
+                        "Arquitectura del Sistema": "Se traduce la información de requisitos en plan detallado de construcción, incluyendo diseño de base de datos con tablas de habitaciones, clientes y reservas.",
+                        "Interfaces de Usuario": "Creación de wireframes para portal de reservas online, formularios de búsqueda, páginas de confirmación y panel de administración del hotel.",
+                        "Ejemplo de Diseño": "Diseñar estructura de base de datos para información de clientes y reservas, crear wireframes de interfaz para búsqueda de habitaciones."
+                    }
+                },
+                {
+                    title: "Desarrollo",
+                    subtitle: "Development Phase",
+                    content: {
+                        "Codificación del Sistema": "Los desarrolladores escriben código basado en especificaciones de diseño, construyendo módulos como motor de búsqueda, formulario de reserva, gestión de usuarios.",
+                        "Integración de Componentes": "Implementación de lógica de precios, descuentos, backend para gestión de reservas e integración con pasarelas de pago.",
+                        "Ejemplo de Desarrollo": "Programar funciones para buscar habitaciones por fecha y tipo, implementar lógica de precios y desarrollar backend de gestión."
+                    }
+                },
+                {
+                    title: "Pruebas",
+                    subtitle: "Testing Phase",
+                    content: {
+                        "Verificación Funcional": "Se verifica que el sistema funcione correctamente y cumpla requisitos mediante diversas pruebas para identificar y corregir defectos.",
+                        "Validación Integral": "Pruebas de que reservas se procesen correctamente, pagos se registren, disponibilidad se actualice y sistema sea seguro.",
+                        "Ejemplo de Pruebas": "Probar procesamiento correcto de reservas, registro de pagos, actualización de disponibilidad de habitaciones y seguridad del sistema."
+                    }
+                },
+                {
+                    title: "Implementación",
+                    subtitle: "Deployment Phase",
+                    content: {
+                        "Despliegue en Producción": "El software se instala y configura en entorno de producción (servidores del hotel o servicio en la nube) para uso de usuarios finales.",
+                        "Capacitación de Usuarios": "Se capacita al personal del hotel en uso del panel de administración y se pone portal de reservas online a disposición de clientes.",
+                        "Ejemplo de Implementación": "Configurar portal online para clientes y capacitar personal del hotel en uso del panel administrativo."
+                    }
+                },
+                {
+                    title: "Mantenimiento",
+                    subtitle: "Maintenance Phase",
+                    content: {
+                        "Monitoreo Continuo": "Una vez desplegado, el sistema requiere monitoreo continuo, corrección de errores que surjan e implementación de mejoras.",
+                        "Evolución del Sistema": "Adaptación a cambios del entorno, actualizaciones de sistema operativo, nuevas funcionalidades como programas de fidelización.",
+                        "Ejemplo de Mantenimiento": "Arreglar bugs que impidan modificar reservas, añadir características para gestionar promociones especiales."
+                    }
+                }
+            ],
+            stlc: [
+                {
+                    title: "Análisis de Requisitos de Prueba",
+                    subtitle: "Test Requirements Analysis",
+                    content: {
+                        "Identificación de Elementos": "Se analizan requisitos del sistema de reservas para identificar qué aspectos deben probarse, bajo qué condiciones y criterios de aceptación.",
+                        "Criterios de Prueba": "Definición de condiciones específicas que debe cumplir cada funcionalidad del sistema para ser considerada aceptable.",
+                        "Relación con SDLC": "Se inicia durante Análisis de Requisitos del SDLC y se refina durante Diseño. Es vital entender expectativas del sistema."
+                    }
+                },
+                {
+                    title: "Planificación de Pruebas",
+                    subtitle: "Test Planning",
+                    content: {
+                        "Estrategia de Pruebas": "Se define estrategia de pruebas, estiman esfuerzos, asignan recursos, seleccionan herramientas y establecen criterios de entrada y salida.",
+                        "Recursos y Herramientas": "Planificación de cómo probar seguridad del sistema de reservas, concurrencia de múltiples reservas simultaneas.",
+                        "Relación con SDLC": "Comienza paralelo a Planificación y Análisis de Requisitos del SDLC, asegurando preparación temprana."
+                    }
+                },
+                {
+                    title: "Diseño de Casos de Prueba",
+                    subtitle: "Test Case Design",
+                    content: {
+                        "Casos Específicos": "Creación de casos de prueba detallados con pasos, entradas de datos, resultados esperados y criterios de éxito/fallo.",
+                        "Escenarios del Hotel": "Diseño de escenarios específicos como 'reservar habitación doble con desayuno', 'cancelar reserva 24 horas antes'.",
+                        "Relación con SDLC": "Se realiza después del Diseño del SDLC, cuando se conoce construcción del sistema."
+                    }
+                },
+                {
+                    title: "Configuración del Entorno",
+                    subtitle: "Test Environment Setup",
+                    content: {
+                        "Preparación de Infraestructura": "Preparación de hardware y software necesario para ejecutar pruebas: servidores, bases de datos, herramientas de prueba.",
+                        "Entorno de Reservas": "Configuración de servidor de pruebas con base de datos de hotel simulada, datos de prueba de habitaciones y clientes.",
+                        "Relación con SDLC": "Se configura paralelo al Desarrollo/Codificación del SDLC, asegurando disponibilidad cuando código esté listo."
+                    }
+                },
+                {
+                    title: "Ejecución de Pruebas",
+                    subtitle: "Test Execution",
+                    content: {
+                        "Ejecución de Casos": "Los casos de prueba se ejecutan en entorno de prueba, registrando resultados y documentando defectos encontrados.",
+                        "Verificación del Sistema": "Verificación de que sistema permite buscar, reservar y pagar sin errores, validando funcionalidad completa.",
+                        "Relación con SDLC": "Se lleva a cabo principalmente durante fase de Pruebas del SDLC."
+                    }
+                },
+                {
+                    title: "Cierre de Pruebas",
+                    subtitle: "Test Closure",
+                    content: {
+                        "Evaluación Final": "Evaluación de métricas de prueba, generación de informe final, documentación de lecciones aprendidas.",
+                        "Confirmación de Calidad": "Asegurar que todos los defectos críticos han sido resueltos y sistema cumple estándares de calidad.",
+                        "Relación con SDLC": "Se realiza después de fase de Pruebas del SDLC y antes de Implementación/Despliegue."
+                    }
+                }
+            ],
+            conexiones: [
+                {
+                    title: "Planificación ↔ Planificación de Pruebas",
+                    subtitle: "Planning Alignment",
+                    content: {
+                        "Alineación Estratégica": "Al planificar el sistema de reservas, se considera estrategia de pruebas. ¿Cómo asegurar confiabilidad de reservas?",
+                        "Tipos de Pruebas": "Definición de tipos de pruebas necesarias: funcionales, de rendimiento, de seguridad para el sistema hotelero.",
+                        "Coordinación Temprana": "Ambas planificaciones deben coordinarse desde el inicio para optimizar recursos y tiempo."
+                    }
+                },
+                {
+                    title: "Análisis ↔ Análisis de Requisitos de Prueba",
+                    subtitle: "Requirements Alignment",
+                    content: {
+                        "Identificación Paralela": "Al definir funcionalidades del sistema (cliente busca habitaciones por fecha), se identifican elementos clave a probar.",
+                        "Base para Pruebas": "Requisitos claros son base para entender qué verificar en el sistema de reservas.",
+                        "Criterios de Aceptación": "Definición simultánea de lo que el sistema debe hacer y cómo validar que lo hace correctamente."
+                    }
+                },
+                {
+                    title: "Diseño ↔ Diseño de Casos de Prueba",
+                    subtitle: "Design Alignment",
+                    content: {
+                        "Casos Específicos": "Con diseños de base de datos e interfaz de usuario, se diseñan casos de prueba detallados para cada funcionalidad.",
+                        "Ejemplo Práctico": "Verificar que calendario muestra disponibilidad correcta basado en diseño de interfaz establecido.",
+                        "Preparación de Entorno": "Planificación y configuración del entorno donde se ejecutarán las pruebas diseñadas."
+                    }
+                },
+                {
+                    title: "Desarrollo ↔ Configuración y Pruebas Iniciales",
+                    subtitle: "Development Testing Alignment",
+                    content: {
+                        "Preparación Paralela": "Mientras se programa sistema, entorno de pruebas se prepara. Desarrolladores realizan pruebas unitarias.",
+                        "Pruebas de Módulos": "Pruebas de funciones específicas como módulo que calcula precio de reserva durante desarrollo.",
+                        "Integración Continua": "Validación continua de código mientras se desarrolla para detectar errores temprano."
+                    }
+                },
+                {
+                    title: "Pruebas ↔ Ejecución de Pruebas",
+                    subtitle: "Testing Phase Alignment",
+                    content: {
+                        "Ejecución Completa": "Fase principal donde STLC cobra vida: pruebas funcionales, de integración con pasarelas de pago, de sistema.",
+                        "Ciclo de Corrección": "Registro de defectos e inicio de ciclo de corrección y re-prueba hasta lograr estabilidad del sistema.",
+                        "Validación Integral": "Verificación completa de todas las funcionalidades del sistema de reservas."
+                    }
+                },
+                {
+                    title: "Implementación ↔ Cierre y UAT",
+                    subtitle: "Deployment Alignment",
+                    content: {
+                        "Cierre Formal": "Antes de que sistema esté en vivo para clientes, se realiza cierre formal de pruebas.",
+                        "Pruebas de Aceptación": "Personal del hotel verifica que sistema cumple expectativas y es usable en entorno real.",
+                        "Validación Final": "Confirmación final de que sistema está listo para producción."
+                    }
+                }
+            ]
+        };
+
+        // Inicializar
+        function init() {
+            const container = document.getElementById('three-container');
+            
+            // Escena Three.js
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(0, 0, 500);
+            
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            createGlobe();
+            createBackgroundNodes();
+            computeStackMode();       
+            createContentBoxes();
+            setupEventListeners();
+            
+            animate();
+        }
+
+        function createGlobe() {
+            if (stackMode) return;
+
+            const geometry = new THREE.SphereGeometry(80, 32, 32);
+            const material = new THREE.MeshBasicMaterial({
+                color: 0x0080ff,
+                wireframe: true,
+                opacity: 0.15,
+                transparent: true
+            });
+            
+            globe = new THREE.Mesh(geometry, material);
+            scene.add(globe);
+
+            // Puntos brillantes
+            const pointsGeometry = new THREE.SphereGeometry(85, 20, 20);
+            const pointsMaterial = new THREE.PointsMaterial({
+                color: 0x00ffff,
+                size: 1.8,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            const points = new THREE.Points(pointsGeometry, pointsMaterial);
+            scene.add(points);
+
+            // Anillos orbitales
+            for (let i = 0; i < 3; i++) {
+                const ringGeometry = new THREE.RingGeometry(100 + i * 20, 102 + i * 20, 64);
+                const ringMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x00ffff,
+                    transparent: true,
+                    opacity: 0.1,
+                    side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.rotation.x = Math.PI / 2 + (i * 0.2);
+                ring.rotation.y = i * 0.5;
+                scene.add(ring);
+            }
+        }
+
+        function createBackgroundNodes() {
+            if (stackMode) return;
+
+            if (window.innerWidth <= 900 || window.innerHeight < 600) return;
+            for (let i = 0; i < 120; i++) {
+                const x = (Math.random() - 0.5) * 1400;
+                const y = (Math.random() - 0.5) * 900;
+                const z = (Math.random() - 0.5) * 1200;
+                
+                const node = document.createElement('div');
+                node.className = 'node';
+                document.body.appendChild(node);
+                
+                nodes.push({
+                    element: node,
+                    x: x, y: y, z: z,
+                    baseX: x, baseY: y, baseZ: z
+                });
+            }
+
+            // Crear conexiones
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const distance = Math.sqrt(
+                        Math.pow(nodes[i].x - nodes[j].x, 2) +
+                        Math.pow(nodes[i].y - nodes[j].y, 2) +
+                        Math.pow(nodes[i].z - nodes[j].z, 2)
+                    );
+                    
+                    if (distance < 180 && Math.random() > 0.88) {
+                        const connection = document.createElement('div');
+                        connection.className = 'connection';
+                        document.body.appendChild(connection);
+                        
+                        connections.push({
+                            element: connection,
+                            nodeA: nodes[i],
+                            nodeB: nodes[j]
+                        });
+                    }
+                }
+            }
+        }
+
+        function createContentBoxes() {
+            const data = contentData[currentTab];
+            
+            // Limpiar cajas existentes
+            contentBoxes.forEach(box => {
+                if (box.element) box.element.remove();
+            });
+            boxConnections.forEach(conn => {
+                if (conn.element) conn.element.remove();
+            });
+            crossConnections.forEach(conn => {
+                if (conn.element) conn.element.remove();
+            });
+            
+            contentBoxes = [];
+            boxConnections = [];
+            crossConnections = [];
+
+            // Actualizar indicador de modo
+            const modeTitle = document.getElementById('mode-title');
+            const modeCount = document.getElementById('mode-count');
+            
+            if (currentTab === 'sdlc') {
+                modeTitle.textContent = 'SDLC - Ciclo de Desarrollo';
+                modeCount.textContent = '7 fases interconectadas';
+            } else if (currentTab === 'stlc') {
+                modeTitle.textContent = 'STLC - Ciclo de Pruebas';
+                modeCount.textContent = '6 fases interconectadas';
+            } else {
+                modeTitle.textContent = 'Conexiones SDLC - STLC';
+                modeCount.textContent = 'Relaciones entre procesos';
+            }
+
+            if (currentTab === 'conexiones') {
+                createConnectionsView();
+            } else {
+                createSingleCycleView(data);
+            }
+
+            // Actualizar leyenda
+            const legend = document.getElementById('legend');
+            legend.style.display = currentTab === 'conexiones' ? 'block' : 'none';
+        }
+
+        function createSingleCycleView(data) {
+            const radius = 320;
+
+            // 1) Crear TODAS las cards
+            data.forEach((item, index) => {
+                const angle = (index / data.length) * Math.PI * 2 - Math.PI / 2;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                const z = (Math.random() - 0.5) * 150;
+
+                const box = document.createElement('div');
+                box.className = `content-box ${currentTab}`;
+                box.innerHTML = `<h3>${item.title}</h3><p>${item.subtitle}</p>`;
+
+                box.addEventListener('click', (ev) => {
+                if (stackMode) { ev.stopPropagation(); applyHighlight(box); }
+                else { openModal(item); }
+                });
+
+                mountBoxElement(box);
+
+                contentBoxes.push({
+                element: box,
+                data: item,
+                x, y, z,
+                baseX: x, baseY: y, baseZ: z,
+                type: currentTab
+                });
+            });
+
+            // 2) En móvil: solo cards, sin líneas. Arma adyacencias y sal.
+            if (stackMode) {
+                adjacency = new Map();
+                for (let i = 0; i < contentBoxes.length; i++) {
+                const a = contentBoxes[i].element;
+                const prev = contentBoxes[(i - 1 + contentBoxes.length) % contentBoxes.length].element;
+                const next = contentBoxes[(i + 1) % contentBoxes.length].element;
+                link(a, prev); link(a, next);
+                }
+                return;
+            }
+
+            // 3) En desktop: crea líneas entre consecutivas
+            for (let i = 0; i < contentBoxes.length; i++) {
+                const nextIndex = (i + 1) % contentBoxes.length;
+                const connection = document.createElement('div');
+                connection.className = 'box-connection';
+                document.body.appendChild(connection);
+
+                boxConnections.push({
+                element: connection,
+                boxA: contentBoxes[i],
+                boxB: contentBoxes[nextIndex]
+                });
+            }
+        }
+
+
+        function createConnectionsView() {
+            const sdlcData = contentData.sdlc; // TODAS las 7 fases del SDLC
+            const stlcData = contentData.stlc; // TODAS las 6 fases del STLC
+            
+            if (stackMode) {
+                const sdlcEls = [];
+                sdlcData.forEach((item) => {
+                    const box = document.createElement('div');
+                    box.className = 'content-box sdlc';
+                    box.innerHTML = `<h3>${item.title}</h3><p>SDLC</p>`;
+                    box.addEventListener('click', (ev) => { ev.stopPropagation(); applyHighlight(box); });
+                    mountBoxElement(box);
+                    contentBoxes.push({ element: box, data: item, x:0,y:0,z:0, baseX:0,baseY:0,baseZ:0, type:'sdlc' });
+                    sdlcEls.push(box);
+                });
+
+                const stlcEls = [];
+                stlcData.forEach((item) => {
+                    const box = document.createElement('div');
+                    box.className = 'content-box stlc';
+                    box.innerHTML = `<h3>${item.title}</h3><p>STLC</p>`;
+                    box.addEventListener('click', (ev) => { ev.stopPropagation(); applyHighlight(box); });
+                    mountBoxElement(box);
+                    contentBoxes.push({ element: box, data: item, x:0,y:0,z:0, baseX:0,baseY:0,baseZ:0, type:'stlc' });
+                    stlcEls.push(box);
+                });
+
+                // Mapa de conexiones para móvil: SDLC entre sí, STLC entre sí y SDLC↔STLC
+                adjacency = new Map();
+                const link = (a,b)=>{ if(!a||!b) return;
+                    if(!adjacency.has(a)) adjacency.set(a,new Set());
+                    if(!adjacency.has(b)) adjacency.set(b,new Set());
+                    adjacency.get(a).add(b); adjacency.get(b).add(a);
+                };
+
+                // vecinos dentro de cada columna
+                for (let i=0;i<sdlcEls.length;i++){ link(sdlcEls[i], sdlcEls[(i+1)%sdlcEls.length]); }
+                for (let j=0;j<stlcEls.length;j++){ link(stlcEls[j], stlcEls[(j+1)%stlcEls.length]); }
+
+                // conexiones cruzadas (usa tu mismo mapping)
+                const connectionMappings = [
+                    [0,1],[1,0],[1,1],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[6,0]
+                ];
+                connectionMappings.forEach(([iSDLC, jSTLC]) => link(sdlcEls[iSDLC], stlcEls[jSTLC]));
+
+                return; // en móvil no dibujamos líneas, sólo highlight.
+            }
+
+            const connectionMappings = [
+                [0, 1, "Planificación → Planificación de Pruebas"], // Planificación SDLC con Planificación STLC
+                [1, 0, "Análisis de Requisitos → Análisis de Requisitos de Prueba"], // Análisis SDLC con Análisis STLC  
+                [1, 1, "Análisis de Requisitos → Planificación de Pruebas"], // Análisis SDLC también con Planificación STLC
+                [2, 2, "Diseño → Diseño de Casos de Prueba"], // Diseño SDLC con Diseño de Casos STLC
+                [2, 3, "Diseño → Configuración del Entorno"], // Diseño SDLC también con Configuración STLC
+                [3, 3, "Desarrollo → Configuración del Entorno"], // Desarrollo SDLC con Configuración STLC
+                [3, 4, "Desarrollo → Ejecución de Pruebas (unitarias)"], // Desarrollo SDLC también con Ejecución STLC
+                [4, 4, "Pruebas → Ejecución de Pruebas"], // Pruebas SDLC con Ejecución STLC
+                [4, 5, "Pruebas → Cierre de Pruebas"], // Pruebas SDLC también con Cierre STLC
+                [5, 5, "Implementación → Cierre de Pruebas y UAT"], // Implementación SDLC con Cierre STLC
+                [6, 0, "Mantenimiento → Nuevos Análisis de Requisitos"], // Mantenimiento SDLC con Análisis STLC (nuevos ciclos)
+            ];
+
+            connectionMappings.forEach((mapping, index) => {
+                const connection = document.createElement('div');
+                connection.className = 'cross-connection';
+                document.body.appendChild(connection);
+                
+                crossConnections.push({
+                    element: connection,
+                    boxA: contentBoxes[mapping[0]], // SDLC (índice 0-6)
+                    boxB: contentBoxes[7 + mapping[1]], // STLC (índice 7-12, por eso sumamos 7)
+                    label: mapping[2]
+                });
+            });
+            
+            adjacency = new Map(); // reinicia
+
+            // mapea índices visibles en contentBoxes:
+            function idxSDLC(i){ return i; }
+            function idxSTLC(j){ return 7 + j; }
+
+            connectionMappings.forEach(([iSDLC, jSTLC]) => {
+                const a = contentBoxes[idxSDLC(iSDLC)]?.element;
+                const b = contentBoxes[idxSTLC(jSTLC)]?.element;
+                if (a && b) link(a, b);
+            });
+
+            // (opcional) también conecta SDLC en columna entre sí y STLC entre sí para dar contexto:
+            for (let i = 0; i < 7; i++){
+                const a = contentBoxes[idxSDLC(i)]?.element;
+                const b = contentBoxes[idxSDLC((i+1)%7)]?.element;
+                if (a && b) link(a, b);
+            }
+            for (let j = 0; j < 6; j++){
+                const a = contentBoxes[idxSTLC(j)]?.element;
+                const b = contentBoxes[idxSTLC((j+1)%6)]?.element;
+                if (a && b) link(a, b);
+            }
+
+            // SDLC en disposición vertical izquierda (7 fases)
+            sdlcData.forEach((item, index) => {
+                const y = (index - 3) * 90; // Centrado para 7 elementos
+                const x = -400;
+                const z = 0;
+                
+                const box = document.createElement('div');
+                box.className = 'content-box sdlc';
+                box.innerHTML = `
+                    <h3>${item.title}</h3>
+                    <p>SDLC</p>
+                `;
+                
+                box.addEventListener('click', () => openModal(item));
+                //document.body.appendChild(box);
+                mountBoxElement(box);
+
+                contentBoxes.push({
+                    element: box,
+                    data: item,
+                    x: x, y: y, z: z,
+                    baseX: x, baseY: y, baseZ: z,
+                    type: 'sdlc'
+                });
+            });
+
+            // STLC en disposición vertical derecha (6 fases)
+            stlcData.forEach((item, index) => {
+                const y = (index - 2.5) * 90; // Centrado para 6 elementos
+                const x = 400;
+                const z = 0;
+                
+                const box = document.createElement('div');
+                box.className = 'content-box stlc';
+                box.innerHTML = `
+                    <h3>${item.title}</h3>
+                    <p>STLC</p>
+                `;
+                
+                box.addEventListener('click', () => openModal(item));
+                //document.body.appendChild(box);
+                mountBoxElement(box);
+
+                contentBoxes.push({
+                    element: box,
+                    data: item,
+                    x: x, y: y, z: z,
+                    baseX: x, baseY: y, baseZ: z,
+                    type: 'stlc'
+                });
+            });
+
+            // Conexiones CORRECTAS según el documento (SDLC index -> STLC index)
+        }
+
+        function openModal(data) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            let contentHTML = `<h2>${data.title}</h2>`;
+            if (data.subtitle) {
+                contentHTML += `<p style="color: rgba(255, 255, 255, 0.6); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">${data.subtitle}</p>`;
+            }
+            
+            Object.entries(data.content).forEach(([subtitle, text]) => {
+                contentHTML += `
+                    <h3>${subtitle}</h3>
+                    <p>${text}</p>
+                `;
+            });
+            
+            modalContent.innerHTML = contentHTML;
+            modal.classList.add('show');
+            
+            // Prevenir scroll del fondo
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function setupEventListeners() {
+            // Tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentTab = tab.dataset.tab;
+                    createContentBoxes();
+                });
+            });
+
+            // Modal
+            document.getElementById('modal-close').addEventListener('click', closeModal);
+            
+            // Cerrar modal clickeando fuera
+            document.getElementById('modal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('modal')) {
+                    closeModal();
+                }
+            });
+
+            // Cerrar modal con ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // Mouse/Touch events
+            let startX, startY;
+            
+            const handleStart = (clientX, clientY) => {
+                isDragging = true;
+                startX = clientX;
+                startY = clientY;
+                previousMousePosition.x = clientX;
+                previousMousePosition.y = clientY;
+            };
+
+            const handleMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                
+                const deltaX = clientX - previousMousePosition.x;
+                const deltaY = clientY - previousMousePosition.y;
+                
+                cameraRotation.y += deltaX * 0.005;
+                cameraRotation.x += deltaY * 0.005;
+                
+                cameraRotation.x = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, cameraRotation.x));
+                
+                previousMousePosition.x = clientX;
+                previousMousePosition.y = clientY;
+            };
+
+            const handleEnd = () => {
+                isDragging = false;
+            };
+
+            // Mouse events
+            document.addEventListener('mousedown', (e) => {
+                if (!e.target.closest('.modal') && !e.target.closest('.content-box') && !e.target.closest('.tab')) {
+                    handleStart(e.clientX, e.clientY);
+                }
+            });
+            document.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+            document.addEventListener('mouseup', handleEnd);
+
+            document.addEventListener('touchstart', (e) => {
+                if (!e.target.closest('.modal') && !e.target.closest('.content-box') && !e.target.closest('.tab')) {
+                    // Solo bloquear si vamos a arrastrar la escena
+                    const touch = e.touches[0];
+                    handleStart(touch.clientX, touch.clientY);
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('touchmove', (e) => {
+                if (isDragging) e.preventDefault();
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    handleMove(touch.clientX, touch.clientY);
+                }
+            }, { passive: false });
+
+            
+            document.addEventListener('touchend', (e) => {
+                if (isDragging) e.preventDefault();
+                handleEnd();
+            }, { passive: false });
+
+            // Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                computeStackMode();
+            });
+        }
+
+        function syncConnections() {
+            // No dibujes líneas en stack-mode (móvil)
+            if (stackMode) return;
+
+            // Conexiones entre cajas consecutivas (círculo SDLC/STLC)
+                boxConnections.forEach(conn => {
+                    const { element, boxA, boxB } = conn;
+                    if (!boxA?.element || !boxB?.element) return;
+
+                    const ax = boxA.element._cx, ay = boxA.element._cy;
+                    const bx = boxB.element._cx, by = boxB.element._cy;
+                    if (ax == null || ay == null || bx == null || by == null) return;
+
+                    const dx = bx - ax;
+                    const dy = by - ay;
+                    const len = Math.sqrt(dx*dx + dy*dy);
+                    const ang = Math.atan2(dy, dx) * (180/Math.PI);
+
+                    element.style.width = `${len}px`;
+                    element.style.left = `${ax}px`;
+                    element.style.top  = `${ay}px`;
+                    element.style.transform = `rotate(${ang}deg)`;
+                });
+
+                // Conexiones cruzadas SDLC↔STLC
+                crossConnections.forEach(conn => {
+                    const { element, boxA, boxB } = conn;
+                    if (!boxA?.element || !boxB?.element) return;
+
+                    const ax = boxA.element._cx, ay = boxA.element._cy;
+                    const bx = boxB.element._cx, by = boxB.element._cy;
+                    if (ax == null || ay == null || bx == null || by == null) return;
+
+                    const dx = bx - ax;
+                    const dy = by - ay;
+                    const len = Math.sqrt(dx*dx + dy*dy);
+                    const ang = Math.atan2(dy, dx) * (180/Math.PI);
+
+                    element.style.width = `${len}px`;
+                    element.style.left = `${ax}px`;
+                    element.style.top  = `${ay}px`;
+                    element.style.transform = `rotate(${ang}deg)`;
+                });
+            }
+
+        function updatePositions() {
+            if (stackMode) return;
+            // Actualizar nodos de fondo
+            nodes.forEach(node => {
+                const rotatedX = node.baseX * Math.cos(cameraRotation.y) - node.baseZ * Math.sin(cameraRotation.y);
+                const rotatedZ = node.baseX * Math.sin(cameraRotation.y) + node.baseZ * Math.cos(cameraRotation.y);
+                const rotatedY = node.baseY * Math.cos(cameraRotation.x) - rotatedZ * Math.sin(cameraRotation.x);
+                const finalZ = node.baseY * Math.sin(cameraRotation.x) + rotatedZ * Math.cos(cameraRotation.x);
+                
+                const scale = 400 / (400 + finalZ);
+                const x = window.innerWidth / 2 + rotatedX * scale;
+                const y = window.innerHeight / 2 + rotatedY * scale;
+                
+                node.element.style.left = x + 'px';
+                node.element.style.top = y + 'px';
+                node.element.style.opacity = scale > 0.3 ? scale * 0.7 : 0;
+                
+                node.currentX = x;
+                node.currentY = y;
+                node.currentScale = scale;
+            });
+
+            // Actualizar cajas de contenido
+            contentBoxes.forEach(box => {
+                const rotatedX = box.baseX * Math.cos(cameraRotation.y) - box.baseZ * Math.sin(cameraRotation.y);
+                const rotatedZ = box.baseX * Math.sin(cameraRotation.y) + box.baseZ * Math.cos(cameraRotation.y);
+                const rotatedY = box.baseY * Math.cos(cameraRotation.x) - rotatedZ * Math.sin(cameraRotation.x);
+                const finalZ = box.baseY * Math.sin(cameraRotation.x) + rotatedZ * Math.cos(cameraRotation.x);
+                
+                const scale = 400 / (400 + finalZ);
+                const x = window.innerWidth / 2 + rotatedX * scale;
+                const y = window.innerHeight / 2 + rotatedY * scale;
+                
+                box.element.style.left = x + 'px';
+                box.element.style.top = y + 'px';
+                box.element.style.transform = `translate(-50%, -50%) scale(${Math.max(scale, 0.4)})`;
+                box.element.style.opacity = scale > 0.2 ? 1 : 0;
+                box.element.style.zIndex = Math.round(scale * 100) + 15;
+                
+                box.currentX = x;
+                box.currentY = y;
+                box.currentScale = scale;
+
+                syncConnections();
+            });
+
+            // Actualizar conexiones entre nodos
+            connections.forEach(connection => {
+                const nodeA = connection.nodeA;
+                const nodeB = connection.nodeB;
+                
+                if (nodeA.currentScale > 0.3 && nodeB.currentScale > 0.3) {
+                    const dx = nodeB.currentX - nodeA.currentX;
+                    const dy = nodeB.currentY - nodeA.currentY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    connection.element.style.left = nodeA.currentX + 'px';
+                    connection.element.style.top = nodeA.currentY + 'px';
+                    connection.element.style.width = distance + 'px';
+                    connection.element.style.transform = `rotate(${angle}deg)`;
+                    connection.element.style.opacity = Math.min(nodeA.currentScale, nodeB.currentScale) * 0.4;
+                } else {
+                    connection.element.style.opacity = 0;
+                }
+            });
+
+            // Actualizar conexiones entre cajas
+            boxConnections.forEach(connection => {
+                const boxA = connection.boxA;
+                const boxB = connection.boxB;
+                
+                if (boxA.currentScale > 0.2 && boxB.currentScale > 0.2) {
+                    const dx = boxB.currentX - boxA.currentX;
+                    const dy = boxB.currentY - boxA.currentY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    connection.element.style.left = boxA.currentX + 'px';
+                    connection.element.style.top = boxA.currentY + 'px';
+                    connection.element.style.width = distance + 'px';
+                    connection.element.style.transform = `rotate(${angle}deg)`;
+                    connection.element.style.opacity = Math.min(boxA.currentScale, boxB.currentScale) * 0.8;
+                } else {
+                    connection.element.style.opacity = 0;
+                }
+            });
+
+            // Actualizar conexiones cruzadas
+            crossConnections.forEach(connection => {
+                const boxA = connection.boxA;
+                const boxB = connection.boxB;
+                
+                if (boxA && boxB && boxA.currentScale > 0.2 && boxB.currentScale > 0.2) {
+                    const dx = boxB.currentX - boxA.currentX;
+                    const dy = boxB.currentY - boxA.currentY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    connection.element.style.left = boxA.currentX + 'px';
+                    connection.element.style.top = boxA.currentY + 'px';
+                    connection.element.style.width = distance + 'px';
+                    connection.element.style.transform = `rotate(${angle}deg)`;
+                    connection.element.style.opacity = Math.min(boxA.currentScale, boxB.currentScale) * 0.6;
+                } else {
+                    connection.element.style.opacity = 0;
+                }
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (globe) {
+                globe.rotation.x += 0.001;
+                globe.rotation.y += 0.003;
+                
+                // Rotar anillos orbitales
+                scene.children.forEach((child, index) => {
+                    if (child.geometry && child.geometry.type === 'RingGeometry') {
+                        child.rotation.z += 0.002 * (index % 3 + 1);
+                    }
+                });
+            }
+            
+            updatePositions();
+            renderer.render(scene, camera);
+        }
+
+        function setTabsHeightVar(){
+            const tabs = document.querySelector('.tabs-container');
+            if(!tabs) return;
+            const h = Math.ceil(tabs.getBoundingClientRect().height);
+            document.documentElement.style.setProperty('--tabs-height', h + 'px');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            computeStackMode(); // decide stack-mode según tamaño actual
+            init();             // construye escena + boxes
+        });
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            computeStackMode(); // vuelve a reconstruir si cambia el modo
+        });
+
+    </script>
+</body>
+</html>
